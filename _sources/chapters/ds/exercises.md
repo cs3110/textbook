@@ -412,3 +412,54 @@ should force `lb2` and return its value.
 
 Implement `map` and `filter` for the `'a lazysequence` type provided in the
 section on laziness.
+
+<!--------------------------------------------------------------------------->
+{{ ex2 | replace("%%NAME%%", "parray updates")}}
+
+Suppose we start with a persistent array of two zeros and make the same two
+updates in different orders:
+
+```ocaml
+let a = make 2 0
+
+let b = set a 0 4
+let c = set b 1 7
+
+let d = set a 1 7
+let e = set d 0 4
+```
+
+What abstract array does `c` represent? What about `e`?
+
+<!--------------------------------------------------------------------------->
+{{ ex3 | replace("%%NAME%%", "parray rebase")}}
+
+Continuing the previous exercise,
+suppose `get c 0` has just made `c` the primary version. Draw the version tree
+as it looks now. Label each node with the variable that refers to it, show the
+contents of the base array, and label each diff with its index and value.
+
+Suppose the next call is `get c 1`. What value does it return, and how many
+links does it reverse? What if the next call were `get e 1` instead?
+
+<!--------------------------------------------------------------------------->
+{{ ex3 | replace("%%NAME%%", "parray efficiency")}}
+
+Let `first = make 1 0`. Starting from `first`, set index `0` to `1`, then set
+that same index to `2` in the resulting version, and so on up to $n$. Call the
+last version `last`. The path between `first` and `last` now has $n$ links.
+
+Consider two ways of reading from those versions. In each case, suppose `first`
+is primary when the reads begin.
+
+1. Call `get first 0` and then `get last 0`. Repeat that pair of calls a total
+   of $n$ times.
+2. Call `get first 0` a total of $n$ times, then call `get last 0` a total of
+   $n$ times.
+
+If `get` rebases the version it reads, how many links are reversed in all for
+each sequence of calls? Give a tight asymptotic bound on the total time spent
+in `get` for each sequence.
+
+Now suppose we use the version tree implementation *without* rebasing. What is
+the total time for each sequence?

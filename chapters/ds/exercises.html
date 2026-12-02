@@ -891,6 +891,49 @@ should force <code class="docutils literal notranslate"><span class="pre">lb2</s
 <p><strong>Exercise: lazy sequence [★★★]</strong></p>
 <p>Implement <code class="docutils literal notranslate"><span class="pre">map</span></code> and <code class="docutils literal notranslate"><span class="pre">filter</span></code> for the <code class="docutils literal notranslate"><span class="pre">'a</span> <span class="pre">lazysequence</span></code> type provided in the
 section on laziness.</p>
+<!--------------------------------------------------------------------------->
+<hr class="docutils" />
+<p><strong>Exercise: parray updates [★★]</strong></p>
+<p>Suppose we start with a persistent array of two zeros and make the same two
+updates in different orders:</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="n">a</span> <span class="o">=</span> <span class="n">make</span> <span class="mi">2</span> <span class="mi">0</span>
+
+<span class="k">let</span> <span class="n">b</span> <span class="o">=</span> <span class="n">set</span> <span class="n">a</span> <span class="mi">0</span> <span class="mi">4</span>
+<span class="k">let</span> <span class="n">c</span> <span class="o">=</span> <span class="n">set</span> <span class="n">b</span> <span class="mi">1</span> <span class="mi">7</span>
+
+<span class="k">let</span> <span class="n">d</span> <span class="o">=</span> <span class="n">set</span> <span class="n">a</span> <span class="mi">1</span> <span class="mi">7</span>
+<span class="k">let</span> <span class="n">e</span> <span class="o">=</span> <span class="n">set</span> <span class="n">d</span> <span class="mi">0</span> <span class="mi">4</span>
+</pre></div>
+</div>
+<p>What abstract array does <code class="docutils literal notranslate"><span class="pre">c</span></code> represent? What about <code class="docutils literal notranslate"><span class="pre">e</span></code>?</p>
+<!--------------------------------------------------------------------------->
+<hr class="docutils" />
+<p><strong>Exercise: parray rebase [★★★]</strong></p>
+<p>Continuing the previous exercise,
+suppose <code class="docutils literal notranslate"><span class="pre">get</span> <span class="pre">c</span> <span class="pre">0</span></code> has just made <code class="docutils literal notranslate"><span class="pre">c</span></code> the primary version. Draw the version tree
+as it looks now. Label each node with the variable that refers to it, show the
+contents of the base array, and label each diff with its index and value.</p>
+<p>Suppose the next call is <code class="docutils literal notranslate"><span class="pre">get</span> <span class="pre">c</span> <span class="pre">1</span></code>. What value does it return, and how many
+links does it reverse? What if the next call were <code class="docutils literal notranslate"><span class="pre">get</span> <span class="pre">e</span> <span class="pre">1</span></code> instead?</p>
+<!--------------------------------------------------------------------------->
+<hr class="docutils" />
+<p><strong>Exercise: parray efficiency [★★★]</strong></p>
+<p>Let <code class="docutils literal notranslate"><span class="pre">first</span> <span class="pre">=</span> <span class="pre">make</span> <span class="pre">1</span> <span class="pre">0</span></code>. Starting from <code class="docutils literal notranslate"><span class="pre">first</span></code>, set index <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">1</span></code>, then set
+that same index to <code class="docutils literal notranslate"><span class="pre">2</span></code> in the resulting version, and so on up to <span class="math notranslate nohighlight">\(n\)</span>. Call the
+last version <code class="docutils literal notranslate"><span class="pre">last</span></code>. The path between <code class="docutils literal notranslate"><span class="pre">first</span></code> and <code class="docutils literal notranslate"><span class="pre">last</span></code> now has <span class="math notranslate nohighlight">\(n\)</span> links.</p>
+<p>Consider two ways of reading from those versions. In each case, suppose <code class="docutils literal notranslate"><span class="pre">first</span></code>
+is primary when the reads begin.</p>
+<ol class="arabic simple">
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">get</span> <span class="pre">first</span> <span class="pre">0</span></code> and then <code class="docutils literal notranslate"><span class="pre">get</span> <span class="pre">last</span> <span class="pre">0</span></code>. Repeat that pair of calls a total
+of <span class="math notranslate nohighlight">\(n\)</span> times.</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">get</span> <span class="pre">first</span> <span class="pre">0</span></code> a total of <span class="math notranslate nohighlight">\(n\)</span> times, then call <code class="docutils literal notranslate"><span class="pre">get</span> <span class="pre">last</span> <span class="pre">0</span></code> a total of
+<span class="math notranslate nohighlight">\(n\)</span> times.</p></li>
+</ol>
+<p>If <code class="docutils literal notranslate"><span class="pre">get</span></code> rebases the version it reads, how many links are reversed in all for
+each sequence of calls? Give a tight asymptotic bound on the total time spent
+in <code class="docutils literal notranslate"><span class="pre">get</span></code> for each sequence.</p>
+<p>Now suppose we use the version tree implementation <em>without</em> rebasing. What is
+the total time for each sequence?</p>
 </section>
 
     <script type="text/x-thebe-config">
