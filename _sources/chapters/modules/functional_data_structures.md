@@ -238,6 +238,7 @@ that `size` could be made constant time as well, at the cost of some extra space
 &mdash; though just a constant factor more &mdash; by caching the size of the
 stack at each node in the list.
 
+(lab:queues)=
 ## Queues
 
 {{ video_embed | replace("%%VID%%", "rCiBfZO67A4")}}
@@ -312,9 +313,7 @@ representation, but enqueueing is a linear-time operation. That's because
 entire list to append the new element at the end.
 
 There's a very clever way to do better on efficiency. We can use two lists to
-represent a single queue. This representation was invented by Robert Melville as
-part of his PhD dissertation at Cornell (*Asymptotic Complexity of Iterative
-Computations*, Jan 1981), which was advised by Prof. David Gries. Chris Okasaki
+represent a single queue. This representation was invented by Robert Hood and Robert Melville in a Cornell Technical Report (1980). Chris Okasaki
 (*Purely Functional Data Structures*, Cambridge University Press, 1988) calls
 these *batched queues*. Sometimes you will see this same implementation referred
 to as "implementing a queue with two stacks". That's because stacks and lists

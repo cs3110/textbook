@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
 
-    <title>9.9. Exercises &#8212; OCaml Programming: Correct + Efficient + Beautiful</title>
+    <title>9.10. Exercises &#8212; OCaml Programming: Correct + Efficient + Beautiful</title>
   
   
   
@@ -71,7 +71,7 @@ const thebe_selector_output = ".output, .cell_output"
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="10. Interpreters" href="../interp/intro.html" />
-    <link rel="prev" title="9.8. Summary" href="summary.html" />
+    <link rel="prev" title="9.9. Summary" href="summary.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   </head>
@@ -294,8 +294,9 @@ const thebe_selector_output = ".output, .cell_output"
 <li class="toctree-l2"><a class="reference internal" href="memoization.html">9.5. Memoization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="parrays.html">9.6. Persistent Arrays</a></li>
 <li class="toctree-l2"><a class="reference internal" href="twothree.html">9.7. Two-Three Trees</a></li>
-<li class="toctree-l2"><a class="reference internal" href="summary.html">9.8. Summary</a></li>
-<li class="toctree-l2 current active"><a class="current reference internal" href="#">9.9. Exercises</a></li>
+<li class="toctree-l2"><a class="reference internal" href="real_time_queues.html">9.8. Real-Time Queues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="summary.html">9.9. Summary</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">9.10. Exercises</a></li>
 </ul>
 </details></li>
 </ul>
@@ -536,7 +537,7 @@ document.write(`
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="exercises">
-<h1><span class="section-number">9.9. </span>Exercises<a class="headerlink" href="#exercises" title="Permalink to this heading">#</a></h1>
+<h1><span class="section-number">9.10. </span>Exercises<a class="headerlink" href="#exercises" title="Permalink to this heading">#</a></h1>
 <p>Solutions to most exercises are <a href="https://github.com/cs3110/textbook-solutions">available</a>.
 We are happy to add or correct solutions. Please make contributions through GitHub.</p>
 <!--------------------------------------------------------------------------->
@@ -934,6 +935,43 @@ each sequence of calls? Give a tight asymptotic bound on the total time spent
 in <code class="docutils literal notranslate"><span class="pre">get</span></code> for each sequence.</p>
 <p>Now suppose we use the version tree implementation <em>without</em> rebasing. What is
 the total time for each sequence?</p>
+<!--------------------------------------------------------------------------->
+<hr class="docutils" />
+<p><strong>Exercise: real-time queue trace [★★]</strong></p>
+<p>Starting from <code class="docutils literal notranslate"><span class="pre">empty</span></code>, enqueue 1, 2, and 3. Then call <code class="docutils literal notranslate"><span class="pre">front</span></code>, dequeue,
+enqueue 4, and dequeue twice more. Use the most recent queue for each
+operation.</p>
+<p>Complete the following table.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Operation</p></th>
+<th class="head"><p>Outbox in dequeue order</p></th>
+<th class="head"><p>Inbox in list order</p></th>
+<th class="head"><p>Backlog head</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Start with <code class="docutils literal notranslate"><span class="pre">empty</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>Empty</p></td>
+</tr>
+<tr class="row-odd"><td><p>Enqueue <code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[1]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!--------------------------------------------------------------------------->
+<hr class="docutils" />
+<p><strong>Exercise: lazy append reverse [★★★★]</strong></p>
+<p>Suppose <code class="docutils literal notranslate"><span class="pre">ys</span></code> has exactly one more element than the lazy list <code class="docutils literal notranslate"><span class="pre">xs</span></code>.
+Show that <code class="docutils literal notranslate"><span class="pre">to_list</span> <span class="pre">(lazy_append_reverse</span> <span class="pre">xs</span> <span class="pre">ys</span> <span class="pre">acc)</span></code> produces
+<code class="docutils literal notranslate"><span class="pre">to_list</span> <span class="pre">xs</span> <span class="pre">&#64;</span> <span class="pre">List.rev</span> <span class="pre">ys</span> <span class="pre">&#64;</span> <span class="pre">to_list</span> <span class="pre">acc</span></code>. Explain how the recursive case
+preserves this result and why exactly one element of <code class="docutils literal notranslate"><span class="pre">ys</span></code> remains when
+the helper reaches its base case.</p>
 </section>
 
     <script type="text/x-thebe-config">
@@ -972,7 +1010,7 @@ the total time for each sequence?</p>
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title"><span class="section-number">9.8. </span>Summary</p>
+        <p class="prev-next-title"><span class="section-number">9.9. </span>Summary</p>
       </div>
     </a>
     <a class="right-next"

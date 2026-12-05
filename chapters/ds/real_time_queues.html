@@ -1,0 +1,1066 @@
+
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>9.8. Real-Time Queues &#8212; OCaml Programming: Correct + Efficient + Beautiful</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="../../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+
+  
+  <link href="../../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css" />
+    <link rel="stylesheet" href="../../_static/styles/sphinx-book-theme.css?digest=14f4ca6b54d191a8c7657f6c759bf11a5fb86285" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/togglebutton.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-thebe.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/design-style.4045f2051d55cab465a707391d5b2007.min.css" />
+  
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
+  <script src="../../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+    <script data-url_root="../../" id="documentation_options" src="../../_static/documentation_options.js"></script>
+    <script src="../../_static/jquery.js"></script>
+    <script src="../../_static/underscore.js"></script>
+    <script src="../../_static/_sphinx_javascript_frameworks_compat.js"></script>
+    <script src="../../_static/doctools.js"></script>
+    <script src="../../_static/clipboard.min.js"></script>
+    <script src="../../_static/copybutton.js"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?digest=5a5c038af52cf7bc1a1ec88eea08e6366ee68824"></script>
+    <script>let toggleHintShow = 'Click to show';</script>
+    <script>let toggleHintHide = 'Click to hide';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../../_static/togglebutton.js"></script>
+    <script async="async" kind="hypothesis" src="https://hypothes.is/embed.js"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../../_static/design-tabs.js"></script>
+    <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"
+const thebe_selector = ".thebe,.cell"
+const thebe_selector_input = "pre"
+const thebe_selector_output = ".output, .cell_output"
+</script>
+    <script async="async" src="../../_static/sphinx-thebe.js"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'chapters/ds/real_time_queues';</script>
+    <link rel="shortcut icon" href="../../_static/op.png"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="9.9. Summary" href="summary.html" />
+    <link rel="prev" title="9.7. Two-Three Trees" href="twothree.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-primary-sidebar-checkbox"/>
+  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          id="pst-secondary-sidebar-checkbox"/>
+  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         id="search-input"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+  </div>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+<aside class="bd-header-announcement" aria-label="Announcement">
+  <div class="bd-header-announcement__content">Using this book as part of a course? Please <a style="color:white" href="https://docs.google.com/forms/d/e/1FAIpQLSfEW65AJPBnk732zZZM9CFpWMobWUkym6Nf-pgslRqqwoWYIA/viewform?usp=preview">let us know</a>!</div>
+</aside>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <div class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../cover.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/op_title.png" class="logo__image only-light" alt="OCaml Programming: Correct + Efficient + Beautiful - Home"/>
+    <script>document.write(`<img src="../../_static/op_title.png" class="logo__image only-dark" alt="OCaml Programming: Correct + Efficient + Beautiful - Home"/>`);</script>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item"><nav class="bd-links" id="bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Preface</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../preface/about.html">About This Book</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../preface/install.html">Installing OCaml</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Introduction</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../intro/intro.html">1. Better Programming Through OCaml</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../intro/past.html">1.1. The Past of OCaml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../intro/present.html">1.2. The Present of OCaml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../intro/future.html">1.3. Look to Your Future</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../intro/3110.html">1.4. A Brief History of CS 3110</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../intro/summary.html">1.5. Summary</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../basics/intro.html">2. The Basics of OCaml</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../basics/toplevel.html">2.1. The OCaml Toplevel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../basics/compiling.html">2.2. Compiling OCaml Programs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../basics/expressions.html">2.3. Expressions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../basics/functions.html">2.4. Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../basics/documentation.html">2.5. Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../basics/printing.html">2.6. Printing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../basics/debugging.html">2.7. Debugging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../basics/summary.html">2.8. Summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../basics/exercises.html">2.9. Exercises</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">OCaml Programming</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../data/intro.html">3. Data and Types</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../data/lists.html">3.1. Lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/variants.html">3.2. Variants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/ounit.html">3.3. Unit Testing with OUnit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/records_tuples.html">3.4. Records and Tuples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/pattern_matching_advanced.html">3.5. Advanced Pattern Matching</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/type_synonym.html">3.6. Type Synonyms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/options.html">3.7. Options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/assoc_list.html">3.8. Association Lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/algebraic_data_types.html">3.9. Algebraic Data Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/exceptions.html">3.10. Exceptions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/trees.html">3.11. Example: Trees</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/nats.html">3.12. Example: Natural Numbers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/summary.html">3.13. Summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/exercises.html">3.14. Exercises</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../hop/intro.html">4. Higher-Order Programming</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../hop/higher_order.html">4.1. Higher-Order Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hop/map.html">4.2. Map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hop/filter.html">4.3. Filter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hop/fold.html">4.4. Fold</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hop/beyond_lists.html">4.5. Beyond Lists</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hop/pipelining.html">4.6. Pipelining</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hop/currying.html">4.7. Currying</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hop/laws.html">4.8. Algebraic Laws for Higher-Order Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hop/summary.html">4.9. Summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hop/exercises.html">4.10. Exercises</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../modules/intro.html">5. Modular Programming</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../modules/module_systems.html">5.1. Module Systems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/modules.html">5.2. Modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/toplevel.html">5.3. Modules and the Toplevel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/encapsulation.html">5.4. Encapsulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/compilation_units.html">5.5. Compilation Units</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/functional_data_structures.html">5.6. Functional Data Structures</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/module_type_constraints.html">5.7. Module Type Constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/includes.html">5.8. Includes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/functors.html">5.9. Functors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/summary.html">5.10. Summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules/exercises.html">5.11. Exercises</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../mut/intro.html">6. Mutability</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../mut/refs.html">6.1. Refs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mut/mutable_fields.html">6.2. Mutable Fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mut/arrays.html">6.3. Arrays and Loops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mut/summary.html">6.4. Summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mut/exercises.html">6.5. Exercises</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../conc/intro.html">7. Concurrency</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../conc/concurrency.html">7.1. Concurrency</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../conc/promises.html">7.2. Promises</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../conc/impl_promises.html">7.3. Implementing Promises</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../conc/io_promises.html">7.4. Asynchronous Input and Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../conc/callbacks.html">7.5. Callbacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../conc/impl_callbacks.html">7.6. Implementing Callbacks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../conc/full_promises_impl.html">7.7. The Full Promises Implementation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../conc/monads.html">7.8. Monads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../conc/network.html">7.9. Network Programming with Lwt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../conc/summary.html">7.10. Summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../conc/exercises.html">7.11. Exercises</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Correctness and Efficiency</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../correctness/intro.html">8. Correctness</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../correctness/specifications.html">8.1. Specifications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correctness/function_docs.html">8.2. Function Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correctness/module_docs.html">8.3. Module Documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correctness/test_debug.html">8.4. Testing and Debugging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correctness/black_glass_box.html">8.5. Black-box and Glass-box Testing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correctness/randomized.html">8.6. Randomized Testing with QCheck</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correctness/proving_correctness.html">8.7. Proving Correctness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correctness/structural_induction.html">8.8. Structural Induction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correctness/eq_spec.html">8.9. Equational Specification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correctness/summary.html">8.10. Summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correctness/exercises.html">8.11. Exercises</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="intro.html">9. Data Structures</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="hash_tables.html">9.1. Hash Tables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="amortized.html">9.2. Amortized Analysis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rb.html">9.3. Red-Black Trees</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sequence.html">9.4. Sequences</a></li>
+<li class="toctree-l2"><a class="reference internal" href="memoization.html">9.5. Memoization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="parrays.html">9.6. Persistent Arrays</a></li>
+<li class="toctree-l2"><a class="reference internal" href="twothree.html">9.7. Two-Three Trees</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">9.8. Real-Time Queues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="summary.html">9.9. Summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="exercises.html">9.10. Exercises</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Language Implementation</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../interp/intro.html">10. Interpreters</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../interp/calculator.html">10.1. Example: Calculator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interp/parsing.html">10.2. Parsing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interp/substitution.html">10.3. Substitution Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interp/environment.html">10.4. Environment Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interp/typecheck.html">10.5. Type Checking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interp/inference.html">10.6. Type Inference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interp/summary.html">10.7. Summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interp/exercises.html">10.8. Exercises</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Lagniappe</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../adv/curry-howard.html">The Curry-Howard Correspondence</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Appendix</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../appendix/bigoh.html">Big-Oh Notation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix/vm.html">Virtual Machine</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><label class="sidebar-toggle primary-toggle btn btn-sm" for="__primary" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</label></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/cs3110/textbook" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/cs3110/textbook/edit/main/src/chapters/ds/real_time_queues.md" target="_blank"
+   class="btn btn-sm btn-source-edit-button dropdown-item"
+   title="Suggest edit"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+<span class="btn__text-container">Suggest edit</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/cs3110/textbook/issues/new?title=Issue%20on%20page%20%2Fchapters/ds/real_time_queues.html&body=Your%20issue%20content%20here." target="_blank"
+   class="btn btn-sm btn-source-issues-button dropdown-item"
+   title="Open an issue"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-lightbulb"></i>
+  </span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../_sources/chapters/ds/real_time_queues.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script>
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+  </button>
+`);
+</script>
+<label class="sidebar-toggle secondary-toggle btn btn-sm" for="__secondary"title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</label>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Real-Time Queues</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-much-work-can-one-dequeue-do">9.8.1. How Much Work Can One Dequeue Do?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-does-ocaml-do-the-work">9.8.2. When Does OCaml Do the Work?</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-could-we-remember-the-result">9.8.2.1. How Could We Remember the Result?</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#from-memoizedthunk-to-ocaml-s-lazy">9.8.2.2. From <code class="docutils literal notranslate"><span class="pre">MemoizedThunk</span></code> to OCaml’s <code class="docutils literal notranslate"><span class="pre">lazy</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lazy-lists">9.8.3. Lazy Lists</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#from-lists-to-lazy-lists-and-back">9.8.3.1. From Lists to Lazy Lists and Back</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-much-work-does-one-force-do">9.8.3.2. How Much Work Does One Force Do?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-queue-representation">9.8.4. The Queue Representation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-should-we-refill-the-outbox">9.8.5. When Should We Refill the Outbox?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stepping-the-backlog">9.8.6. Stepping the Backlog</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#implementing-the-refill">9.8.7. Implementing the Refill</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-representation-invariant">9.8.8. The Representation Invariant</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-every-operation-is-constant-time">9.8.9. Why Every Operation Is Constant Time</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-gets-shared-between-queue-versions">9.8.10. What Gets Shared Between Queue Versions?</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="real-time-queues">
+<h1><span class="section-number">9.8. </span>Real-Time Queues<a class="headerlink" href="#real-time-queues" title="Permalink to this heading">#</a></h1>
+<p><em>Real-time queues</em> are perhaps the most efficient implementations of persistent queues. We believe they were invented by Hood and Melville (Cornell TR 1980, IPL paper 1981). The implementation presented here is based on Okasaki (JFP paper 1995, CUP book 1998).</p>
+<section id="how-much-work-can-one-dequeue-do">
+<h2><span class="section-number">9.8.1. </span>How Much Work Can One Dequeue Do?<a class="headerlink" href="#how-much-work-can-one-dequeue-do" title="Permalink to this heading">#</a></h2>
+<p>Recall how a <a class="reference internal" href="../modules/functional_data_structures.html#lab-queues"><span class="std std-ref">batched queue</span></a> works. It keeps two lists. We dequeue from the outbox, and we enqueue by consing onto the inbox. For example, the pair</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>outbox = [1; 2; 3]
+inbox  = [6; 5; 4]
+</pre></div>
+</div>
+<p>represents the queue</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>1, 2, 3, 4, 5, 6
+</pre></div>
+</div>
+<p>because reversing the inbox gives <code class="docutils literal notranslate"><span class="pre">[4;</span> <span class="pre">5;</span> <span class="pre">6]</span></code>. Suppose we dequeue twice. That leaves <code class="docutils literal notranslate"><span class="pre">[3]</span></code> in the outbox and <code class="docutils literal notranslate"><span class="pre">[6;</span> <span class="pre">5;</span> <span class="pre">4]</span></code> in the inbox. How much work will the next dequeue do?</p>
+<p>Removing 3 is easy. But now we need 4 at the front, and 4 is all the way at the end of the inbox. So this dequeue calls <code class="docutils literal notranslate"><span class="pre">List.rev</span> <span class="pre">[6;</span> <span class="pre">5;</span> <span class="pre">4]</span></code>. If there were a million elements in the inbox, we’d have to visit all million to finish that one dequeue.</p>
+<p>Could we have started the reversal a little earlier? Or, better yet, could we do a little of the work on each enqueue and dequeue? That would give us a <em>real-time queue</em>, in which each operation takes constant time even in the worst case. To implement one, we’ll need a way to control when OCaml evaluates an expression.</p>
+</section>
+<section id="when-does-ocaml-do-the-work">
+<h2><span class="section-number">9.8.2. </span>When Does OCaml Do the Work?<a class="headerlink" href="#when-does-ocaml-do-the-work" title="Permalink to this heading">#</a></h2>
+<p>Let’s start with a little experiment in utop. We’ll have the reversal print a message so we can tell when it happens.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="n">reverse_inbox</span> <span class="n">xs</span> <span class="o">=</span>
+  <span class="n">print_endline</span> <span class="s2">&quot;reversing&quot;</span><span class="o">;</span>
+  <span class="nn">List</span><span class="p">.</span><span class="n">rev</span> <span class="n">xs</span>
+
+<span class="k">let</span> <span class="n">inbox</span> <span class="o">=</span> <span class="o">[</span><span class="mi">6</span><span class="o">;</span> <span class="mi">5</span><span class="o">;</span> <span class="mi">4</span><span class="o">]</span>
+<span class="k">let</span> <span class="n">now</span> <span class="o">=</span> <span class="n">reverse_inbox</span> <span class="n">inbox</span>
+</pre></div>
+</div>
+<p>When does <code class="docutils literal notranslate"><span class="pre">reversing</span></code> appear? As soon as we define <code class="docutils literal notranslate"><span class="pre">now</span></code>. OCaml evaluates the right-hand side of a <code class="docutils literal notranslate"><span class="pre">let</span></code> binding before binding the name to the value.</p>
+<p>Because of the dynamic semantics of function application, it turns out we already have a way to delay that evaluation: we can put the expression in the body of a function.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="n">later</span> <span class="bp">()</span> <span class="o">=</span> <span class="n">reverse_inbox</span> <span class="n">inbox</span>
+<span class="k">let</span> <span class="n">first</span> <span class="o">=</span> <span class="n">later</span> <span class="bp">()</span>
+<span class="k">let</span> <span class="n">again</span> <span class="o">=</span> <span class="n">later</span> <span class="bp">()</span>
+</pre></div>
+</div>
+<p>Defining <code class="docutils literal notranslate"><span class="pre">later</span></code> prints nothing. Each of the next two lines prints <code class="docutils literal notranslate"><span class="pre">reversing</span></code>, because each call evaluates the body of <code class="docutils literal notranslate"><span class="pre">later</span></code>. A function of type <code class="docutils literal notranslate"><span class="pre">unit</span> <span class="pre">-&gt;</span> <span class="pre">'a</span></code> that we use to delay a computation is called a <em>thunk</em>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Some of the material in this section (including thunks, laziness, and memoization) also exists in <a class="reference internal" href="sequence.html"><span class="doc std std-doc">Sequences</span></a> and <a class="reference internal" href="memoization.html"><span class="doc std std-doc">Memoization</span></a>. We repeat it here for self-containment.</p>
+</div>
+<section id="how-could-we-remember-the-result">
+<h3><span class="section-number">9.8.2.1. </span>How Could We Remember the Result?<a class="headerlink" href="#how-could-we-remember-the-result" title="Permalink to this heading">#</a></h3>
+<p>Both calls to <code class="docutils literal notranslate"><span class="pre">later</span></code> produce <code class="docutils literal notranslate"><span class="pre">[4;</span> <span class="pre">5;</span> <span class="pre">6]</span></code>. It seems a shame to reverse the list a second time when we’ve already computed the answer. We could save the result of the first call and return it on the second. That technique is called <em>memoization</em>.</p>
+<p>How could we implement it? A ref would let us remember something from one call to the next. Initially the ref should contain the thunk, because we still need a way to compute the result. Once the thunk returns, the ref should contain the result itself. A variant gives us just the two cases we need.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">module</span> <span class="nc">MemoizedThunk</span> <span class="o">=</span> <span class="k">struct</span>
+  <span class="k">type</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">state</span> <span class="o">=</span> <span class="nc">Suspended</span> <span class="k">of</span> <span class="o">(</span><span class="kt">unit</span> <span class="o">-&gt;</span> <span class="k">&#39;</span><span class="n">a</span><span class="o">)</span> <span class="o">|</span> <span class="nc">Done</span> <span class="k">of</span> <span class="k">&#39;</span><span class="n">a</span>
+  <span class="k">type</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">t</span> <span class="o">=</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">state</span> <span class="n">ref</span>
+
+  <span class="k">let</span> <span class="n">delay</span> <span class="n">thunk</span> <span class="o">=</span> <span class="n">ref</span> <span class="o">(</span><span class="nc">Suspended</span> <span class="n">thunk</span><span class="o">)</span>
+
+  <span class="k">let</span> <span class="n">force</span> <span class="n">cell</span> <span class="o">=</span>
+    <span class="k">match</span> <span class="o">!</span><span class="n">cell</span> <span class="k">with</span>
+    <span class="o">|</span> <span class="nc">Done</span> <span class="n">value</span> <span class="o">-&gt;</span> <span class="n">value</span>
+    <span class="o">|</span> <span class="nc">Suspended</span> <span class="n">thunk</span> <span class="o">-&gt;</span>
+        <span class="k">let</span> <span class="n">value</span> <span class="o">=</span> <span class="n">thunk</span> <span class="bp">()</span> <span class="k">in</span>
+        <span class="n">cell</span> <span class="o">:=</span> <span class="nc">Done</span> <span class="n">value</span><span class="o">;</span>
+        <span class="n">value</span>
+<span class="k">end</span>
+</pre></div>
+</div>
+<p>The module calls those two operations <code class="docutils literal notranslate"><span class="pre">delay</span></code> and <code class="docutils literal notranslate"><span class="pre">force</span></code>. Let’s try them with our reversal. Which line will print <code class="docutils literal notranslate"><span class="pre">reversing</span></code>?</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="n">pending</span> <span class="o">=</span> <span class="nn">MemoizedThunk</span><span class="p">.</span><span class="n">delay</span> <span class="n">later</span>
+<span class="k">let</span> <span class="n">shared</span> <span class="o">=</span> <span class="n">pending</span>
+<span class="k">let</span> <span class="n">first</span> <span class="o">=</span> <span class="nn">MemoizedThunk</span><span class="p">.</span><span class="n">force</span> <span class="n">pending</span>
+<span class="k">let</span> <span class="n">again</span> <span class="o">=</span> <span class="nn">MemoizedThunk</span><span class="p">.</span><span class="n">force</span> <span class="n">shared</span>
+</pre></div>
+</div>
+<p>Evaluating the binding for <code class="docutils literal notranslate"><span class="pre">first</span></code> prints the message. At that point the ref contains <code class="docutils literal notranslate"><span class="pre">Suspended</span> <span class="pre">later</span></code>, so <code class="docutils literal notranslate"><span class="pre">force</span></code> calls <code class="docutils literal notranslate"><span class="pre">later</span> <span class="pre">()</span></code> and assigns <code class="docutils literal notranslate"><span class="pre">Done</span> <span class="pre">[4;</span> <span class="pre">5;</span> <span class="pre">6]</span></code> to the ref. What does <code class="docutils literal notranslate"><span class="pre">force</span></code> find when we call it on <code class="docutils literal notranslate"><span class="pre">shared</span></code>? That very same ref, with the answer already in it.</p>
+</section>
+<section id="from-memoizedthunk-to-ocaml-s-lazy">
+<h3><span class="section-number">9.8.2.2. </span>From <code class="docutils literal notranslate"><span class="pre">MemoizedThunk</span></code> to OCaml’s <code class="docutils literal notranslate"><span class="pre">lazy</span></code><a class="headerlink" href="#from-memoizedthunk-to-ocaml-s-lazy" title="Permalink to this heading">#</a></h3>
+<p>OCaml has built-in support for this idiom. Where we wrote <code class="docutils literal notranslate"><span class="pre">MemoizedThunk.delay</span> <span class="pre">(fun</span> <span class="pre">()</span> <span class="pre">-&gt;</span> <span class="pre">reverse_inbox</span> <span class="pre">inbox)</span></code>, we can instead write <code class="docutils literal notranslate"><span class="pre">lazy</span> <span class="pre">(reverse_inbox</span> <span class="pre">inbox)</span></code>. Notice what the keyword <code class="docutils literal notranslate"><span class="pre">lazy</span></code> does for us: if we pass an expression to an ordinary function, OCaml evaluates the argument before the function gets a chance to do anything with it. With <code class="docutils literal notranslate"><span class="pre">lazy</span></code>, we can write the expression we want to delay and OCaml supplies the thunk.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="n">pending</span> <span class="o">=</span> <span class="k">lazy</span> <span class="o">(</span><span class="n">reverse_inbox</span> <span class="n">inbox</span><span class="o">)</span>
+<span class="k">let</span> <span class="n">shared</span> <span class="o">=</span> <span class="n">pending</span>
+<span class="k">let</span> <span class="n">first</span> <span class="o">=</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">pending</span>
+<span class="k">let</span> <span class="n">again</span> <span class="o">=</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">shared</span>
+</pre></div>
+</div>
+<p>The type of <code class="docutils literal notranslate"><span class="pre">pending</span></code> is <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">list</span> <span class="pre">Lazy.t</span></code>. We call such a value a <em>suspension</em>. The function <code class="docutils literal notranslate"><span class="pre">Lazy.force</span> <span class="pre">:</span> <span class="pre">'a</span> <span class="pre">Lazy.t</span> <span class="pre">-&gt;</span> <span class="pre">'a</span></code> evaluates the suspended computation the first time we ask for its value. As before, only the binding for <code class="docutils literal notranslate"><span class="pre">first</span></code> prints a message.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>There is a difference if the computation raises an exception. OCaml remembers the exception and raises it on each subsequent force. Our <code class="docutils literal notranslate"><span class="pre">MemoizedThunk</span></code> would try the computation again, because it never reached the assignment to <code class="docutils literal notranslate"><span class="pre">Done</span></code>.</p>
+</div>
+<p>So, would <code class="docutils literal notranslate"><span class="pre">lazy</span> <span class="pre">(List.rev</span> <span class="pre">inbox)</span></code> solve our queue problem? No: consider what happens on the first force. If the inbox has a million elements, that force still visits all million. We need a way to force each element incrementally.</p>
+</section>
+</section>
+<section id="lazy-lists">
+<h2><span class="section-number">9.8.3. </span>Lazy Lists<a class="headerlink" href="#lazy-lists" title="Permalink to this heading">#</a></h2>
+<p>Suppose we want to look at the first element of a list before we’ve finished computing the rest. How much of the list do we need? Just enough to tell whether it’s empty and, if it isn’t, to get its head and a way to ask for its tail. Let’s call that much of a list a <em>node</em>.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">type</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">lazylist</span> <span class="o">=</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">lazylist_node</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">t</span>
+
+<span class="k">and</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">lazylist_node</span> <span class="o">=</span>
+  <span class="o">|</span> <span class="nc">Nil</span>
+  <span class="o">|</span> <span class="nc">Cons</span> <span class="k">of</span> <span class="k">&#39;</span><span class="n">a</span> <span class="o">*</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">lazylist</span>
+</pre></div>
+</div>
+<p>Where is the suspension in this type? The lazy list itself is a suspension. Forcing it gives us one node. If that node is a <code class="docutils literal notranslate"><span class="pre">Cons</span></code>, we get an element of type <code class="docutils literal notranslate"><span class="pre">'a</span></code> and another lazy list. We can decide later whether to force that one.</p>
+<section id="from-lists-to-lazy-lists-and-back">
+<h3><span class="section-number">9.8.3.1. </span>From Lists to Lazy Lists and Back<a class="headerlink" href="#from-lists-to-lazy-lists-and-back" title="Permalink to this heading">#</a></h3>
+<p>This function converts an ordinary list to a lazy list:</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="k">rec</span> <span class="n">of_list</span> <span class="n">lst</span> <span class="o">=</span>
+  <span class="k">lazy</span> <span class="k">begin</span> <span class="k">match</span> <span class="n">lst</span> <span class="k">with</span>
+  <span class="o">|</span> <span class="bp">[]</span> <span class="o">-&gt;</span> <span class="nc">Nil</span>
+  <span class="o">|</span> <span class="n">x</span> <span class="o">::</span> <span class="n">xs</span> <span class="o">-&gt;</span> <span class="nc">Cons</span> <span class="o">(</span><span class="n">x</span><span class="o">,</span> <span class="n">of_list</span> <span class="n">xs</span><span class="o">)</span>
+  <span class="k">end</span>
+
+<span class="k">let</span> <span class="n">nums</span> <span class="o">=</span> <span class="n">of_list</span> <span class="o">[</span><span class="mi">1</span><span class="o">;</span> <span class="mi">2</span><span class="o">;</span> <span class="mi">3</span><span class="o">]</span>
+</pre></div>
+</div>
+<p>How many times has the pattern match run after <code class="docutils literal notranslate"><span class="pre">num</span></code> is defined? Zero. Even the first match is inside the <code class="docutils literal notranslate"><span class="pre">lazy</span></code>. Now try this in utop.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="n">rest</span> <span class="o">=</span>
+  <span class="k">match</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">nums</span> <span class="k">with</span>
+  <span class="o">|</span> <span class="nc">Nil</span> <span class="o">-&gt;</span> <span class="n">failwith</span> <span class="s2">&quot;expected a nonempty list&quot;</span>
+  <span class="o">|</span> <span class="nc">Cons</span> <span class="o">(_,</span> <span class="n">xs</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">xs</span>
+</pre></div>
+</div>
+<p>That force matches <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">::</span> <span class="pre">[2;</span> <span class="pre">3]</span></code> and produces <code class="docutils literal notranslate"><span class="pre">Cons</span> <span class="pre">(1,</span> <span class="pre">of_list</span> <span class="pre">[2;</span> <span class="pre">3])</span></code>. OCaml does call <code class="docutils literal notranslate"><span class="pre">of_list</span> <span class="pre">[2;</span> <span class="pre">3]</span></code> to get the tail. What does that call do? It returns a suspension immediately. Forcing <code class="docutils literal notranslate"><span class="pre">nums</span></code> again gives us the same node. Forcing <code class="docutils literal notranslate"><span class="pre">rest</span></code> for the first time produces the node for 2.</p>
+<p>To go back to an ordinary list, we have to keep asking for nodes until we reach <code class="docutils literal notranslate"><span class="pre">Nil</span></code>.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span><span class="o">[@</span><span class="n">tail_mod_cons</span><span class="o">]</span> <span class="k">rec</span> <span class="n">to_list</span> <span class="n">ll</span> <span class="o">=</span>
+  <span class="k">match</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">ll</span> <span class="k">with</span>
+  <span class="o">|</span> <span class="nc">Nil</span> <span class="o">-&gt;</span> <span class="bp">[]</span>
+  <span class="o">|</span> <span class="nc">Cons</span> <span class="o">(</span><span class="n">x</span><span class="o">,</span> <span class="n">xs</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">x</span> <span class="o">::</span> <span class="n">to_list</span> <span class="n">xs</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">[&#64;tail_mod_cons]</span></code> attribute asks the compiler to use tail-call optimization, even though there is still a cons remaining after the call. The traversal still forces the whole input, so we only want to use <code class="docutils literal notranslate"><span class="pre">to_list</span></code> when we really want to see the whole answer.</p>
+</section>
+<section id="how-much-work-does-one-force-do">
+<h3><span class="section-number">9.8.3.2. </span>How Much Work Does One Force Do?<a class="headerlink" href="#how-much-work-does-one-force-do" title="Permalink to this heading">#</a></h3>
+<p>Suppose we want just the first two elements. We can write <code class="docutils literal notranslate"><span class="pre">take</span></code> much as we would for ordinary lists.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="k">rec</span> <span class="n">take</span> <span class="n">n</span> <span class="n">ll</span> <span class="o">=</span>
+  <span class="k">lazy</span> <span class="k">begin</span> <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="k">then</span> <span class="nc">Nil</span>
+    <span class="k">else</span>
+      <span class="k">match</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">ll</span> <span class="k">with</span>
+      <span class="o">|</span> <span class="nc">Nil</span> <span class="o">-&gt;</span> <span class="nc">Nil</span>
+      <span class="o">|</span> <span class="nc">Cons</span> <span class="o">(</span><span class="n">x</span><span class="o">,</span> <span class="n">xs</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="nc">Cons</span> <span class="o">(</span><span class="n">x</span><span class="o">,</span> <span class="n">take</span> <span class="o">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="o">)</span> <span class="n">xs</span><span class="o">)</span>
+  <span class="k">end</span>
+</pre></div>
+</div>
+<p>Try <code class="docutils literal notranslate"><span class="pre">to_list</span> <span class="pre">(take</span> <span class="pre">2</span> <span class="pre">(of_list</span> <span class="pre">[1;</span> <span class="pre">2;</span> <span class="pre">3]))</span></code>. We get <code class="docutils literal notranslate"><span class="pre">[1;</span> <span class="pre">2]</span></code>. Do we ever force the input node for 3? When we reach <code class="docutils literal notranslate"><span class="pre">take</span> <span class="pre">0</span></code>, the <code class="docutils literal notranslate"><span class="pre">if</span></code> gives us <code class="docutils literal notranslate"><span class="pre">Nil</span></code> before we ask the input for another node.</p>
+<p>Append works much the same way. As long as the first list has another element, we can produce another element of the result.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="k">rec</span> <span class="n">append</span> <span class="n">ll1</span> <span class="n">ll2</span> <span class="o">=</span>
+  <span class="k">lazy</span> <span class="k">begin</span> <span class="k">match</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">ll1</span> <span class="k">with</span>
+  <span class="o">|</span> <span class="nc">Nil</span> <span class="o">-&gt;</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">ll2</span>
+  <span class="o">|</span> <span class="nc">Cons</span> <span class="o">(</span><span class="n">x</span><span class="o">,</span> <span class="n">xs</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="nc">Cons</span> <span class="o">(</span><span class="n">x</span><span class="o">,</span> <span class="n">append</span> <span class="n">xs</span> <span class="n">ll2</span><span class="o">)</span>
+  <span class="k">end</span>
+</pre></div>
+</div>
+<p>Why force <code class="docutils literal notranslate"><span class="pre">ll2</span></code> in the <code class="docutils literal notranslate"><span class="pre">Nil</span></code> branch? The expression inside <code class="docutils literal notranslate"><span class="pre">lazy</span></code> has to produce a <em>node</em>. The first node of the second list is exactly the one we need.</p>
+<p>Now suppose we want to <em>drop</em> the first two elements. Before we can say what the first node of the result is, we have to get past those two elements. Here’s how the <code class="docutils literal notranslate"><span class="pre">LazyList</span></code> module does it.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="k">rec</span> <span class="n">drop&#39;</span> <span class="n">n</span> <span class="n">ll</span> <span class="o">=</span>
+  <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="k">then</span> <span class="n">ll</span>
+  <span class="k">else</span>
+    <span class="k">match</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">ll</span> <span class="k">with</span>
+    <span class="o">|</span> <span class="nc">Nil</span> <span class="o">-&gt;</span> <span class="k">lazy</span> <span class="nc">Nil</span>
+    <span class="o">|</span> <span class="nc">Cons</span> <span class="o">(_,</span> <span class="n">xs</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">drop&#39;</span> <span class="o">(</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="o">)</span> <span class="n">xs</span>
+
+<span class="k">let</span> <span class="n">drop</span> <span class="n">n</span> <span class="n">ll</span> <span class="o">=</span> <span class="k">lazy</span> <span class="o">(</span><span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="o">(</span><span class="n">drop&#39;</span> <span class="n">n</span> <span class="n">ll</span><span class="o">))</span>
+</pre></div>
+</div>
+<p>When we call <code class="docutils literal notranslate"><span class="pre">drop</span> <span class="pre">2</span> <span class="pre">ll</span></code>, the outer <code class="docutils literal notranslate"><span class="pre">lazy</span></code> lets us return immediately. When we force the result, <code class="docutils literal notranslate"><span class="pre">drop'</span></code> walks past two nodes, assuming there are that many. The enclosing <code class="docutils literal notranslate"><span class="pre">Lazy.force</span></code> then asks the remaining suffix for its first node. Increasing 2 to a million could make that first force quite expensive. But we can’t do much better, because we have to reach the first node of the suffix – we can’t delay it.</p>
+<p>What about reversing a lazy list?</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="k">rec</span> <span class="n">reverse&#39;</span> <span class="n">ll</span> <span class="n">acc</span> <span class="o">=</span>
+  <span class="k">match</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">ll</span> <span class="k">with</span>
+  <span class="o">|</span> <span class="nc">Nil</span> <span class="o">-&gt;</span> <span class="n">acc</span>
+  <span class="o">|</span> <span class="nc">Cons</span> <span class="o">(</span><span class="n">x</span><span class="o">,</span> <span class="n">xs</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">reverse&#39;</span> <span class="n">xs</span> <span class="o">(</span><span class="k">lazy</span> <span class="o">(</span><span class="nc">Cons</span> <span class="o">(</span><span class="n">x</span><span class="o">,</span> <span class="n">acc</span><span class="o">)))</span>
+
+<span class="k">let</span> <span class="n">reverse</span> <span class="n">ll</span> <span class="o">=</span>
+  <span class="k">lazy</span> <span class="o">(</span><span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="o">(</span><span class="n">reverse&#39;</span> <span class="n">ll</span> <span class="o">(</span><span class="k">lazy</span> <span class="nc">Nil</span><span class="o">)))</span>
+</pre></div>
+</div>
+<p>Where is the first element we need? All the way at the end of <code class="docutils literal notranslate"><span class="pre">ll</span></code>. The first force of <code class="docutils literal notranslate"><span class="pre">reverse</span> <span class="pre">ll</span></code> walks the entire input, building the answer in the accumulator. Imagine refilling a queue with <code class="docutils literal notranslate"><span class="pre">append</span> <span class="pre">outbox</span> <span class="pre">(reverse</span> <span class="pre">(of_list</span> <span class="pre">inbox))</span></code>. We could read the whole old outbox without doing any work on the reversal. But the very next node would cost us a trip through the whole inbox. Could we put each request for an old outbox element to work on the reversal, too?</p>
+</section>
+</section>
+<section id="the-queue-representation">
+<h2><span class="section-number">9.8.4. </span>The Queue Representation<a class="headerlink" href="#the-queue-representation" title="Permalink to this heading">#</a></h2>
+<p>Let’s keep the inbox as an ordinary list. Enqueueing by consing onto it was cheap all along. We’ll use a lazy list for the outbox, and we’ll keep one more lazy list called the <em>backlog</em>.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">type</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">queue</span> <span class="o">=</span> <span class="o">{</span>
+  <span class="n">outbox</span> <span class="o">:</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">lazylist</span><span class="o">;</span>
+  <span class="n">inbox</span> <span class="o">:</span> <span class="k">&#39;</span><span class="n">a</span> <span class="kt">list</span><span class="o">;</span>
+  <span class="n">backlog</span> <span class="o">:</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">lazylist</span><span class="o">;</span>
+<span class="o">}</span>
+
+<span class="k">let</span> <span class="n">empty</span> <span class="o">=</span>
+  <span class="o">{</span> <span class="n">outbox</span> <span class="o">=</span> <span class="k">lazy</span> <span class="nc">Nil</span><span class="o">;</span> <span class="n">inbox</span> <span class="o">=</span> <span class="bp">[]</span><span class="o">;</span> <span class="n">backlog</span> <span class="o">=</span> <span class="k">lazy</span> <span class="nc">Nil</span> <span class="o">}</span>
+</pre></div>
+</div>
+<p>Let <span class="math notranslate nohighlight">\(L(o)\)</span> be the ordinary list we’d get by forcing every node of the lazy list <span class="math notranslate nohighlight">\(o\)</span> – that is, <code class="docutils literal notranslate"><span class="pre">to_list</span> <span class="pre">o</span></code>. Our abstraction function is</p>
+<div class="math notranslate nohighlight">
+\[
+AF(\{outbox;\ inbox;\ backlog\}) =
+L(outbox) \mathbin{&#64;} \operatorname{rev}(inbox).
+\]</div>
+<p>For example, if the outbox contains 1 through 3 and the inbox is <code class="docutils literal notranslate"><span class="pre">[6;</span> <span class="pre">5;</span> <span class="pre">4]</span></code>, the queue contains 1 through 6 in that order. The abstraction function accounts for every element without mentioning the backlog.</p>
+<p>What, then, is the backlog for? That requires a longer explanation. Its purpose is to help refill the outbox. Let’s start by investigating when that needs to happen.</p>
+</section>
+<section id="when-should-we-refill-the-outbox">
+<h2><span class="section-number">9.8.5. </span>When Should We Refill the Outbox?<a class="headerlink" href="#when-should-we-refill-the-outbox" title="Permalink to this heading">#</a></h2>
+<p>Again, start with the queue in which the outbox contains 1 through 3 and the inbox is <code class="docutils literal notranslate"><span class="pre">[6;</span> <span class="pre">5;</span> <span class="pre">4]</span></code>. Suppose we enqueue 7 on that queue. The outbox and inbox had equal lengths. Now we have three elements in the outbox and four in the inbox. Imagine starting a new outbox that will eventually contain all seven elements. Which element will someone ask for first? The 1 from the old outbox. Then 2 and 3. While we’re supplying those three elements, we could be getting the 7, 6, and 5 into reverse order. By the time someone asks for 4, we’d have it in hand, with 5, 6, and 7 lined up behind it.</p>
+<p>Who will force the node for 1? Suppose the next operation is another enqueue. The inbox will grow again, even though nobody has asked for the front. Let’s use that enqueue to do some of the work on the outbox. We’ll let the backlog point into the new outbox. On each enqueue or successful dequeue, force the node at the backlog. If it’s a <code class="docutils literal notranslate"><span class="pre">Cons</span></code>, move the backlog to its tail. The outbox and the backlog share nodes, so that force also does the work for anyone who later reads the outbox.</p>
+<p>Let’s trace the queue. The outbox column shows the elements in the order we’d get by forcing the whole outbox. The last column tells us where the backlog points within that same lazy list. Each row shows the queue <em>after</em> the update.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Update</p></th>
+<th class="head"><p>Outbox in dequeue order</p></th>
+<th class="head"><p>Queue’s inbox</p></th>
+<th class="head"><p>Next outbox node to step (head of backlog)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Enqueue 7</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[1;</span> <span class="pre">2;</span> <span class="pre">3;</span> <span class="pre">4;</span> <span class="pre">5;</span> <span class="pre">6;</span> <span class="pre">7]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>Enqueue 8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[1;</span> <span class="pre">2;</span> <span class="pre">3;</span> <span class="pre">4;</span> <span class="pre">5;</span> <span class="pre">6;</span> <span class="pre">7]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[8]</span></code></p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p>Dequeue</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[2;</span> <span class="pre">3;</span> <span class="pre">4;</span> <span class="pre">5;</span> <span class="pre">6;</span> <span class="pre">7]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[8]</span></code></p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-odd"><td><p>Dequeue</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[3;</span> <span class="pre">4;</span> <span class="pre">5;</span> <span class="pre">6;</span> <span class="pre">7]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[8]</span></code></p></td>
+<td><p>4</p></td>
+</tr>
+<tr class="row-even"><td><p>Dequeue</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[4;</span> <span class="pre">5;</span> <span class="pre">6;</span> <span class="pre">7]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[8]</span></code></p></td>
+<td><p>5</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Enqueueing 7 starts the refill and gives the queue a fresh, empty inbox. Both the outbox and the backlog point to the lazy list starting at 1. Enqueueing 8 puts 8 in the fresh inbox and forces the node for 1. Now the outbox still starts at 1, but the backlog starts at 2. What happens on the first dequeue? Removing 1 reads the node we just forced. Stepping the backlog forces the node for 2 and moves the backlog to 3.</p>
+</section>
+<section id="stepping-the-backlog">
+<h2><span class="section-number">9.8.6. </span>Stepping the Backlog<a class="headerlink" href="#stepping-the-backlog" title="Permalink to this heading">#</a></h2>
+<p>Suppose our next three operations enqueue 9, 10, and 11. The outbox stays at 4, and each enqueue steps past one more backlog node. After enqueueing 11, the outbox is <code class="docutils literal notranslate"><span class="pre">4</span> <span class="pre">5</span> <span class="pre">6</span> <span class="pre">7</span></code>, the inbox is <code class="docutils literal notranslate"><span class="pre">11</span> <span class="pre">10</span> <span class="pre">9</span> <span class="pre">8</span></code>, and the backlog is empty. What would one more update do to those lengths? An enqueue would grow the inbox to five. A dequeue would shrink the outbox to three. Either way, it’s time to start another refill.</p>
+<p>Here’s the helper we call <em>after</em> updating the inbox or outbox. Its parameter still contains the backlog from <em>before</em> the update.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="n">step_backlog</span> <span class="n">q</span> <span class="o">=</span>
+  <span class="k">match</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">q</span><span class="o">.</span><span class="n">backlog</span> <span class="k">with</span>
+  <span class="o">|</span> <span class="nc">Cons</span> <span class="o">(_,</span> <span class="n">xs</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="o">{</span> <span class="n">q</span> <span class="k">with</span> <span class="n">backlog</span> <span class="o">=</span> <span class="n">xs</span> <span class="o">}</span>
+  <span class="o">|</span> <span class="nc">Nil</span> <span class="o">-&gt;</span>
+      <span class="k">let</span> <span class="n">lazy_refill</span> <span class="o">=</span>
+        <span class="n">lazy_append_reverse</span> <span class="n">q</span><span class="o">.</span><span class="n">outbox</span> <span class="n">q</span><span class="o">.</span><span class="n">inbox</span> <span class="o">(</span><span class="k">lazy</span> <span class="nc">Nil</span><span class="o">)</span>
+      <span class="k">in</span>
+      <span class="o">{</span> <span class="n">outbox</span> <span class="o">=</span> <span class="n">lazy_refill</span><span class="o">;</span> <span class="n">inbox</span> <span class="o">=</span> <span class="bp">[]</span><span class="o">;</span> <span class="n">backlog</span> <span class="o">=</span> <span class="n">lazy_refill</span> <span class="o">}</span>
+</pre></div>
+</div>
+<p>The call to <code class="docutils literal notranslate"><span class="pre">step_backlog</span></code> that steps past 7 takes the <code class="docutils literal notranslate"><span class="pre">Cons</span></code> branch. It’s the <em>next</em> update that finds <code class="docutils literal notranslate"><span class="pre">Nil</span></code> and starts the refill. Why bind <code class="docutils literal notranslate"><span class="pre">lazy_refill</span></code> once? Recall <code class="docutils literal notranslate"><span class="pre">pending</span></code> and <code class="docutils literal notranslate"><span class="pre">shared</span></code> from our memoization example. We want those two fields to refer to the very same suspension.</p>
+<p>With that helper, the public operations are short.</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">exception</span> <span class="nc">Empty</span>
+
+<span class="k">let</span> <span class="n">enqueue</span> <span class="n">q</span> <span class="n">x</span> <span class="o">=</span>
+  <span class="n">step_backlog</span> <span class="o">{</span> <span class="n">q</span> <span class="k">with</span> <span class="n">inbox</span> <span class="o">=</span> <span class="n">x</span> <span class="o">::</span> <span class="n">q</span><span class="o">.</span><span class="n">inbox</span> <span class="o">}</span>
+
+<span class="k">let</span> <span class="n">dequeue</span> <span class="n">q</span> <span class="o">=</span>
+  <span class="k">match</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">q</span><span class="o">.</span><span class="n">outbox</span> <span class="k">with</span>
+  <span class="o">|</span> <span class="nc">Nil</span> <span class="o">-&gt;</span> <span class="k">raise</span> <span class="nc">Empty</span>
+  <span class="o">|</span> <span class="nc">Cons</span> <span class="o">(_,</span> <span class="n">xs</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">step_backlog</span> <span class="o">{</span> <span class="n">q</span> <span class="k">with</span> <span class="n">outbox</span> <span class="o">=</span> <span class="n">xs</span> <span class="o">}</span>
+
+<span class="k">let</span> <span class="n">front</span> <span class="n">q</span> <span class="o">=</span>
+  <span class="k">match</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">q</span><span class="o">.</span><span class="n">outbox</span> <span class="k">with</span>
+  <span class="o">|</span> <span class="nc">Nil</span> <span class="o">-&gt;</span> <span class="k">raise</span> <span class="nc">Empty</span>
+  <span class="o">|</span> <span class="nc">Cons</span> <span class="o">(</span><span class="n">x</span><span class="o">,</span> <span class="o">_)</span> <span class="o">-&gt;</span> <span class="n">x</span>
+
+<span class="k">let</span> <span class="n">is_empty</span> <span class="o">{</span> <span class="n">outbox</span><span class="o">;</span> <span class="o">_</span> <span class="o">}</span> <span class="o">=</span>
+  <span class="k">match</span> <span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">outbox</span> <span class="k">with</span>
+  <span class="o">|</span> <span class="nc">Nil</span> <span class="o">-&gt;</span> <span class="bp">true</span>
+  <span class="o">|</span> <span class="nc">Cons</span> <span class="o">_</span> <span class="o">-&gt;</span> <span class="bp">false</span>
+</pre></div>
+</div>
+<p>Calling <code class="docutils literal notranslate"><span class="pre">front</span></code> or <code class="docutils literal notranslate"><span class="pre">is_empty</span></code> can force a node. Neither changes the lengths of the inbox and outbox, so both leave the backlog where it is.</p>
+<p>The crucial question is: <strong>could the outbox be empty while the inbox still contains an element?</strong> All three operations that inspect the outbox depend on our ruling that out. Let’s figure out how to ensure it.</p>
+</section>
+<section id="implementing-the-refill">
+<h2><span class="section-number">9.8.7. </span>Implementing the Refill<a class="headerlink" href="#implementing-the-refill" title="Permalink to this heading">#</a></h2>
+<p>Consider the refill that started when we enqueued 7. Its job is to produce <code class="docutils literal notranslate"><span class="pre">[1;</span> <span class="pre">2;</span> <span class="pre">3]</span> <span class="pre">&#64;</span> <span class="pre">List.rev</span> <span class="pre">[7;</span> <span class="pre">6;</span> <span class="pre">5;</span> <span class="pre">4]</span></code>. How can we supply the 1 and do one step of the reversal at the same time? Recall the accumulator in <code class="docutils literal notranslate"><span class="pre">reverse'</span></code>. We can take 7 off the old inbox and put it onto an initially empty accumulator. When we supply 2, we’ll put 6 in front of 7. When we supply 3, we’ll put 5 in front of those two.</p>
+<p>Here are the arguments to the refill helper, <code class="docutils literal notranslate"><span class="pre">lazy_append_reverse</span> <span class="pre">xs</span> <span class="pre">ys</span> <span class="pre">acc</span></code>. Each row shows the inputs for producing one result node. Read the old inbox from the head, at the left. The accumulator holds the elements we’ve taken off that inbox so far, already in dequeue order.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Node to produce</p></th>
+<th class="head"><p>Old outbox remaining (<code class="docutils literal notranslate"><span class="pre">xs</span></code>)</p></th>
+<th class="head"><p>Old inbox still to reverse (<code class="docutils literal notranslate"><span class="pre">ys</span></code>)</p></th>
+<th class="head"><p>Accumulator (<code class="docutils literal notranslate"><span class="pre">acc</span></code>)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[1;</span> <span class="pre">2;</span> <span class="pre">3]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[7;</span> <span class="pre">6;</span> <span class="pre">5;</span> <span class="pre">4]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[2;</span> <span class="pre">3]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[6;</span> <span class="pre">5;</span> <span class="pre">4]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[7]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[3]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[5;</span> <span class="pre">4]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[6;</span> <span class="pre">7]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[4]</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[5;</span> <span class="pre">6;</span> <span class="pre">7]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Compare the two tables after enqueueing 8. The backlog points to the node for 2. What will we get if we follow that lazy list to the end? The second row of the refill table gives us the answer, <code class="docutils literal notranslate"><span class="pre">[2;</span> <span class="pre">3]</span> <span class="pre">&#64;</span> <span class="pre">List.rev</span> <span class="pre">[6;</span> <span class="pre">5;</span> <span class="pre">4]</span> <span class="pre">&#64;</span> <span class="pre">[7]</span></code>. The 7 in the accumulator goes at the very end.</p>
+<p>Now suppose <code class="docutils literal notranslate"><span class="pre">xs</span></code> starts with <code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">ys</span></code> starts with <code class="docutils literal notranslate"><span class="pre">y</span></code>. We can return <code class="docutils literal notranslate"><span class="pre">x</span></code> as the head of the result. Where should <code class="docutils literal notranslate"><span class="pre">y</span></code> go? Since <code class="docutils literal notranslate"><span class="pre">List.rev</span> <span class="pre">(y</span> <span class="pre">::</span> <span class="pre">ys')</span> <span class="pre">=</span> <span class="pre">List.rev</span> <span class="pre">ys'</span> <span class="pre">&#64;</span> <span class="pre">[y]</span></code>, putting <code class="docutils literal notranslate"><span class="pre">y</span></code> at the head of the accumulator leaves the elements in exactly the order we need for the tail.</p>
+<p>What about the base case? Look at the row for 4. Once we supply 4, we can use the accumulator directly as its tail.</p>
+<p>Now that we understand what the helper needs to do, here is the implementation:</p>
+<div class="highlight-ocaml notranslate"><div class="highlight"><pre><span></span><span class="k">let</span> <span class="k">rec</span> <span class="n">lazy_append_reverse</span> <span class="o">(</span><span class="n">xs</span> <span class="o">:</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">lazylist</span><span class="o">)</span>
+    <span class="o">(</span><span class="n">ys</span> <span class="o">:</span> <span class="k">&#39;</span><span class="n">a</span> <span class="kt">list</span><span class="o">)</span> <span class="o">(</span><span class="n">acc</span> <span class="o">:</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">lazylist</span><span class="o">)</span> <span class="o">:</span> <span class="k">&#39;</span><span class="n">a</span> <span class="n">lazylist</span> <span class="o">=</span>
+  <span class="k">match</span> <span class="o">(</span><span class="nn">Lazy</span><span class="p">.</span><span class="n">force</span> <span class="n">xs</span><span class="o">,</span> <span class="n">ys</span><span class="o">)</span> <span class="k">with</span>
+  <span class="o">|</span> <span class="nc">Nil</span><span class="o">,</span> <span class="n">y</span> <span class="o">::</span> <span class="o">_</span> <span class="o">-&gt;</span> <span class="k">lazy</span> <span class="o">(</span><span class="nc">Cons</span> <span class="o">(</span><span class="n">y</span><span class="o">,</span> <span class="n">acc</span><span class="o">))</span>
+  <span class="o">|</span> <span class="nc">Cons</span> <span class="o">(</span><span class="n">x</span><span class="o">,</span> <span class="n">xs&#39;</span><span class="o">),</span> <span class="n">y</span> <span class="o">::</span> <span class="n">ys&#39;</span> <span class="o">-&gt;</span>
+      <span class="k">lazy</span>
+        <span class="o">(</span><span class="nc">Cons</span>
+           <span class="o">(</span> <span class="n">x</span><span class="o">,</span>
+             <span class="n">lazy_append_reverse</span> <span class="n">xs&#39;</span> <span class="n">ys&#39;</span>
+               <span class="o">(</span><span class="k">lazy</span> <span class="o">(</span><span class="nc">Cons</span> <span class="o">(</span><span class="n">y</span><span class="o">,</span> <span class="n">acc</span><span class="o">)))</span> <span class="o">))</span>
+  <span class="o">|</span> <span class="o">_,</span> <span class="bp">[]</span> <span class="o">-&gt;</span> <span class="n">failwith</span> <span class="s2">&quot;rotate: RI violated&quot;</span>
+</pre></div>
+</div>
+<p>Notice where the <code class="docutils literal notranslate"><span class="pre">lazy</span></code> is. <em>Calling</em> the helper forces one old outbox node and matches the inbox. In the recursive case it returns a suspension for the new node. <em>Forcing</em> that suspension produces <code class="docutils literal notranslate"><span class="pre">Cons</span></code>. To supply its tail, OCaml calls the helper on <code class="docutils literal notranslate"><span class="pre">xs'</span></code> and <code class="docutils literal notranslate"><span class="pre">ys'</span></code> with one more element on the accumulator. That call inspects the next old node and returns a lazy list. The recursion stops there until someone asks for another node.</p>
+<p>Try that distinction on the first row of the trace. Enqueueing 7 inspects the old node for 1 and the inbox headed by 7. Enqueueing 8 asks for the new node for 1. That’s when we put 7 on the accumulator and inspect the old node for 2 to prepare the tail.</p>
+</section>
+<section id="the-representation-invariant">
+<h2><span class="section-number">9.8.8. </span>The Representation Invariant<a class="headerlink" href="#the-representation-invariant" title="Permalink to this heading">#</a></h2>
+<p>Look again at the queue just after the third dequeue. The outbox has four elements, the inbox has one, and the backlog has three. It takes three updates to step past those three backlog elements. It also takes three updates for the inbox to catch up with the outbox, whether we enqueue three times, dequeue three times, or do some of each. Why do those counts agree?</p>
+<p>Let <span class="math notranslate nohighlight">\(|o|\)</span>, <span class="math notranslate nohighlight">\(|i|\)</span>, and <span class="math notranslate nohighlight">\(|b|\)</span> be the lengths of the outbox, inbox, and backlog in a queue returned by the implementation. Each enqueue grows the inbox by one. Each successful dequeue shrinks the outbox by one. Either way, the difference <span class="math notranslate nohighlight">\(|o|-|i|\)</span> decreases by one before we call <code class="docutils literal notranslate"><span class="pre">step_backlog</span></code>. That gives us the representation invariant:</p>
+<div class="math notranslate nohighlight">
+\[
+|b| = |o| - |i|.
+\]</div>
+<p>The backlog is also a shared suffix of the outbox, with every node <em>before</em> that suffix already evaluated. In the empty queue all three lengths are zero and there are no nodes to visit. Let’s see what happens on an update.</p>
+<ul class="simple">
+<li><p>If the old backlog has a <code class="docutils literal notranslate"><span class="pre">Cons</span></code> node, stepping it decreases <span class="math notranslate nohighlight">\(|b|\)</span> by one, just as the update decreased <span class="math notranslate nohighlight">\(|o|-|i|\)</span> by one. Forcing that node makes it available in the shared outbox. If a dequeue and the backlog both start at the same node, they both move to its tail.</p></li>
+<li><p>If the old backlog is empty, the outbox and inbox had equal lengths <em>before</em> the update. After the update, the inbox has exactly one more element than the outbox. Each recursive call of <code class="docutils literal notranslate"><span class="pre">lazy_append_reverse</span></code> consumes one element of each, so when the outbox reaches <code class="docutils literal notranslate"><span class="pre">Nil</span></code>, exactly one inbox element remains. That’s why the base case can use <code class="docutils literal notranslate"><span class="pre">y</span></code> and ignore the tail in <code class="docutils literal notranslate"><span class="pre">y</span> <span class="pre">::</span> <span class="pre">_</span></code>. The new inbox is empty, and the new backlog is the entire new outbox. Both parts of the invariant hold again.</p></li>
+</ul>
+<p>Now we can justify inspecting only the outbox in <code class="docutils literal notranslate"><span class="pre">is_empty</span></code>, <code class="docutils literal notranslate"><span class="pre">front</span></code>, and <code class="docutils literal notranslate"><span class="pre">dequeue</span></code>. Rearranging the equation gives <span class="math notranslate nohighlight">\(|o| = |i| + |b|\)</span>. If the outbox has length zero, the inbox must have length zero too.</p>
+</section>
+<section id="why-every-operation-is-constant-time">
+<h2><span class="section-number">9.8.9. </span>Why Every Operation Is Constant Time<a class="headerlink" href="#why-every-operation-is-constant-time" title="Permalink to this heading">#</a></h2>
+<p>Consider the moment we start a refill. The backlog has stepped past every element of the old outbox, and <code class="docutils literal notranslate"><span class="pre">step_backlog</span></code> has just forced the terminal <code class="docutils literal notranslate"><span class="pre">Nil</span></code>. Consequently, every node the refill inspects in that outbox is already available. Reading one of those nodes costs constant time. This is what prevents a force in one refill from setting off a chain of earlier refills.</p>
+<p>How much work can forcing one <em>new</em> outbox node do? In the recursive case, it adds one inbox element to the accumulator and calls the helper once on the remaining inputs. That call reads one available old node, inspects one inbox cell, and returns a suspension. The base case supplies the last inbox element with the accumulator as its tail. Each accumulator node just supplies an element and its existing tail. Every case takes constant time.</p>
+<p>An enqueue conses onto the inbox and steps the backlog once. A successful dequeue reads one outbox node and steps the backlog once. Even a step that starts a refill makes only the initial call to the helper. And <code class="docutils literal notranslate"><span class="pre">front</span></code> and <code class="docutils literal notranslate"><span class="pre">is_empty</span></code> each read just one outbox node. So every public operation takes <span class="math notranslate nohighlight">\(O(1)\)</span> time in the worst case, even with a million elements in the queue.</p>
+</section>
+<section id="what-gets-shared-between-queue-versions">
+<h2><span class="section-number">9.8.10. </span>What Gets Shared Between Queue Versions?<a class="headerlink" href="#what-gets-shared-between-queue-versions" title="Permalink to this heading">#</a></h2>
+<p>Keep the queue we had just after enqueueing 7. Enqueue 8 on that version, then go back to it and enqueue 80 instead. The two new queues have different inboxes, and the original queue still contains 1 through 7. Yet both enqueues step the same backlog. How many times do they compute the new node for 1? Just once. The first enqueue that forces it leaves the answer there for the other.</p>
+<p>We’ve seen persistent data structures share values before. Here two versions of a queue can even share a computation that neither has performed yet! Once either version forces it; both have access to the result.</p>
+</section>
+</section>
+
+    <script type="text/x-thebe-config">
+    {
+        requestKernel: true,
+        binderOptions: {
+            repo: "cs3110/textbook",
+            ref: "main",
+        },
+        codeMirrorConfig: {
+            theme: "abcdef",
+            mode: "python"
+        },
+        kernelOptions: {
+            name: "python3",
+            path: "./chapters/ds"
+        },
+        predefinedOutput: true
+    }
+    </script>
+    <script>kernelName = 'python3'</script>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="twothree.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title"><span class="section-number">9.7. </span>Two-Three Trees</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="summary.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title"><span class="section-number">9.9. </span>Summary</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-much-work-can-one-dequeue-do">9.8.1. How Much Work Can One Dequeue Do?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-does-ocaml-do-the-work">9.8.2. When Does OCaml Do the Work?</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-could-we-remember-the-result">9.8.2.1. How Could We Remember the Result?</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#from-memoizedthunk-to-ocaml-s-lazy">9.8.2.2. From <code class="docutils literal notranslate"><span class="pre">MemoizedThunk</span></code> to OCaml’s <code class="docutils literal notranslate"><span class="pre">lazy</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lazy-lists">9.8.3. Lazy Lists</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#from-lists-to-lazy-lists-and-back">9.8.3.1. From Lists to Lazy Lists and Back</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-much-work-does-one-force-do">9.8.3.2. How Much Work Does One Force Do?</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-queue-representation">9.8.4. The Queue Representation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-should-we-refill-the-outbox">9.8.5. When Should We Refill the Outbox?</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#stepping-the-backlog">9.8.6. Stepping the Backlog</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#implementing-the-refill">9.8.7. Implementing the Refill</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-representation-invariant">9.8.8. The Representation Invariant</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-every-operation-is-constant-time">9.8.9. Why Every Operation Is Constant Time</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-gets-shared-between-queue-versions">9.8.10. What Gets Shared Between Queue Versions?</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Michael R. Clarkson et al.
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script src="../../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="../../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

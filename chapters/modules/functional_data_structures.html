@@ -294,8 +294,9 @@ const thebe_selector_output = ".output, .cell_output"
 <li class="toctree-l2"><a class="reference internal" href="../ds/memoization.html">9.5. Memoization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../ds/parrays.html">9.6. Persistent Arrays</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../ds/twothree.html">9.7. Two-Three Trees</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../ds/summary.html">9.8. Summary</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../ds/exercises.html">9.9. Exercises</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ds/real_time_queues.html">9.8. Real-Time Queues</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ds/summary.html">9.9. Summary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ds/exercises.html">9.10. Exercises</a></li>
 </ul>
 </details></li>
 </ul>
@@ -966,7 +967,7 @@ that <code class="docutils literal notranslate"><span class="pre">size</span></c
 stack at each node in the list.</p>
 </section>
 <section id="queues">
-<h2><span class="section-number">5.6.4. </span>Queues<a class="headerlink" href="#queues" title="Permalink to this heading">#</a></h2>
+<span id="lab-queues"></span><h2><span class="section-number">5.6.4. </span>Queues<a class="headerlink" href="#queues" title="Permalink to this heading">#</a></h2>
 <div class="container16x9"><iframe src="https://www.youtube.com/embed/rCiBfZO67A4" class="responsive-iframe" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
 <p>Queues and stacks are fairly similar interfaces.  We’ll stick with exceptions
 instead of options for now.</p>
@@ -1067,9 +1068,7 @@ representation, but enqueueing is a linear-time operation. That’s because
 <code class="docutils literal notranslate"><span class="pre">dequeue</span></code> does a single pattern match, whereas <code class="docutils literal notranslate"><span class="pre">enqueue</span></code> must traverse the
 entire list to append the new element at the end.</p>
 <p>There’s a very clever way to do better on efficiency. We can use two lists to
-represent a single queue. This representation was invented by Robert Melville as
-part of his PhD dissertation at Cornell (<em>Asymptotic Complexity of Iterative
-Computations</em>, Jan 1981), which was advised by Prof. David Gries. Chris Okasaki
+represent a single queue. This representation was invented by Robert Hood and Robert Melville in a Cornell Technical Report (1980). Chris Okasaki
 (<em>Purely Functional Data Structures</em>, Cambridge University Press, 1988) calls
 these <em>batched queues</em>. Sometimes you will see this same implementation referred
 to as “implementing a queue with two stacks”. That’s because stacks and lists
