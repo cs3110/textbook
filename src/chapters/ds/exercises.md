@@ -463,3 +463,26 @@ in `get` for each sequence.
 
 Now suppose we use the version tree implementation *without* rebasing. What is
 the total time for each sequence?
+
+<!--------------------------------------------------------------------------->
+{{ ex2 | replace("%%NAME%%", "real-time queue trace")}}
+
+Starting from `empty`, enqueue 1, 2, and 3. Then call `front`, dequeue,
+enqueue 4, and dequeue twice more. Use the most recent queue for each
+operation.
+
+Complete the following table.
+
+| Operation | Outbox in dequeue order | Inbox in list order | Backlog head |
+| --- | --- | --- | --- |
+| Start with `empty` | `[]` | `[]` | Empty |
+| Enqueue `1` | `[1]` | `[]` | `1` |
+
+<!--------------------------------------------------------------------------->
+{{ ex4 | replace("%%NAME%%", "lazy append reverse")}}
+
+Suppose `ys` has exactly one more element than the lazy list `xs`.
+Show that `to_list (lazy_append_reverse xs ys acc)` produces
+`to_list xs @ List.rev ys @ to_list acc`. Explain how the recursive case
+preserves this result and why exactly one element of `ys` remains when
+the helper reaches its base case.
